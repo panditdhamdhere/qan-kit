@@ -70,7 +70,15 @@ runs:
         if [ -n "${{ inputs.args }}" ]; then
           ARGS+=(--args "${{ inputs.args }}")
         fi
+        set +e
         RESULT="$(node "${{ github.action_path }}/../packages/cli/dist/index.js" --json deploy "${{ inputs.contract }}" --name "${{ inputs.name }}" "${ARGS[@]}")"
-        echo "$RESULT"
-        echo "address=$(node -e 'const r=JSON.parse(process.argv[1]); process.stdout.write(r.address)' "$RESULT")" >> "$GITHUB_OUTPUT"
-        echo "tx-hash=$(node -e 'const r=JSON.parse(process.argv[1]); process.stdout.write(r.txHash)' "$RESULT")" >> "$GITHUB_OUTPUT"
+        STATUS=$?
+        set -e
+        printf '%s\n' "$RESULT"
+        if [ "$STATUS" -ne 0 ]; then
+          MESSAGE="$(node -e 'let text=process.argv[1]||""; let message="qan deploy failed"; try { const r=JSON.parse(text); const e=r.error||{}; message=[e.code,e.message,e.hint].filter(Boolean).join(" — ") || message } catch {} process.stdout.write(message.replace(/\s+/g," ").slice(0,500))' "$RESULT")"
+          echo "::error::$MESSAGE"
+          exit "$STATUS"
+        fi
+        echo "address=$(node -e 'const r=JSON.parse(process.argv[1]); if(!r.address) process.exit(1); process.stdout.write(r.address)' "$RESULT")" >> "$GITHUB_OUTPUT"
+        echo "tx-hash=$(node -e 'const r=JSON.parse(process.argv[1]); process.stdout.write(r.txHash || "")' "$RESULT")" >> "$GITHUB_OUTPUT"
