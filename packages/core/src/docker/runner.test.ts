@@ -144,6 +144,45 @@ describe('DockerRunner', () => {
     expect(calls.filter((call) => call[0] === 'run')).toHaveLength(2);
   });
 
+  it('retries a gas-price timeout and stops once a transaction hash exists', async () => {
+    const hash = `0x${'cd'.repeat(32)}`;
+    let runs = 0;
+    const { runner, calls } = fakeExec((args) => {
+      if (args[0] === 'version') return { exitCode: 0, stdout: '27.4.0\n', stderr: '' };
+      if (args[0] === 'info') return { exitCode: 0, stdout: 'x86_64\n', stderr: '' };
+      runs += 1;
+      if (runs === 1) {
+        return {
+          exitCode: 1,
+          stdout: '',
+          stderr:
+            'level=error msg="failed to suggest gas price" error="Post \\"https://rpc-testnet.qanplatform.com\\": context deadline exceeded"\n',
+        };
+      }
+      return {
+        exitCode: 1,
+        stdout: '',
+        stderr: `level=error msg="failed to await transaction" error="context deadline exceeded" hash=${hash}\n`,
+      };
+    });
+    const docker = new DockerRunner({
+      exec: runner,
+      hostArch: 'x64',
+      ui: silentUi,
+      socketExists: () => false,
+      platform: 'linux',
+    });
+    const result = await docker.run({
+      image: 'qanplatform/qvmctl:latest',
+      projectDir: '/work',
+      containerWorkdir: '/ws',
+      mountDockerSocket: false,
+      qvmctlArgs: ['deploy'],
+    });
+    expect(result.stderr).toContain(hash);
+    expect(calls.filter((call) => call[0] === 'run')).toHaveLength(2);
+  });
+
   it('points an empty account at the faucet', async () => {
     const { runner } = fakeExec((args) => {
       if (args[0] === 'version') return { exitCode: 0, stdout: '27.4.0\n', stderr: '' };

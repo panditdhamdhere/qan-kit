@@ -174,10 +174,12 @@ export class DockerRunner {
     if (this.verbose) this.ui.info(rendered);
 
     let result = await this.execDocker(args);
-    if (result.exitCode !== 0 && isDeployerTimeout(result)) {
-      if (this.verbose) {
-        this.ui.info('Public RPC timed out before qvmctl could start. Trying once more.');
-      }
+    for (
+      let attempt = 0;
+      attempt < 2 && result.exitCode !== 0 && isPreBroadcastTimeout(result);
+      attempt += 1
+    ) {
+      this.ui.info('Public RPC timed out before the transaction was sent. Trying once more.');
       result = await this.execDocker(args);
     }
 
@@ -215,11 +217,13 @@ function isAwaitTimeout(result: ExecResult): boolean {
   );
 }
 
-function isDeployerTimeout(result: ExecResult): boolean {
+function isPreBroadcastTimeout(result: ExecResult): boolean {
   const message = parseQvmctlFailure(result);
-  return (
-    message.includes('create deployer failed') && message.includes('context deadline exceeded')
-  );
+  const text = `${result.stdout}\n${result.stderr}`;
+  if (!message.includes('context deadline exceeded')) return false;
+  if (/insufficient funds/i.test(message)) return false;
+  if (message.includes('failed to await transaction')) return false;
+  return !/0x[a-fA-F0-9]{64}(?![a-fA-F0-9])/.test(text);
 }
 
 function hintForQvmctl(message: string): string {
