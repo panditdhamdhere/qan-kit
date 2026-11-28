@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/panditdhamdhere/qan-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/panditdhamdhere/qan-kit/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](./package.json)
+[![node](https://img.shields.io/badge/node-%3E%3D22.13-339933.svg)](./package.json)
 
 Deploy to [QAN testnet](https://docs.qanplatform.com/testnet) (chain id 1121) without hand-writing `docker run` lines. Solidity goes through `qvmctl` as one flattened file. QVM contracts get their storage slots declared, because an undeclared read comes back empty and does not revert.
 
@@ -20,7 +20,7 @@ pnpm build
 pnpm --filter qan-kit exec qan --help
 ```
 
-You need Docker, Node 20 or newer, and pnpm 10. On Apple Silicon the qvmctl image is amd64-only, so the config asks for `--platform linux/amd64`.
+You need Docker, Node 22.13 or newer, and pnpm 10. On Apple Silicon the qvmctl image is amd64-only, so the config asks for `--platform linux/amd64`.
 
 ## Three commands
 
@@ -75,7 +75,7 @@ pnpm install
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
-Node 20 or newer. Commits are conventional (`feat(cli): ...`) and small. Do not commit a private key, a `.env`, or a deployment that was signed with a real key. Do not enable mainnet. Live RPC tests stay behind `QAN_LIVE=1`.
+Node 22.13 or newer. Commits are conventional (`feat(cli): ...`) and small. Do not commit a private key, a `.env`, or a deployment that was signed with a real key. Do not enable mainnet. Live RPC tests stay behind `QAN_LIVE=1`.
 
 If you hit a rough edge while deploying, add a row to `docs/DX-AUDIT.md`.
 
