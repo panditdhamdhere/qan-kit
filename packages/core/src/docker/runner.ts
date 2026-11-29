@@ -176,7 +176,7 @@ export class DockerRunner {
     let result = await this.execDocker(args);
     for (
       let attempt = 0;
-      attempt < 2 && result.exitCode !== 0 && isPreBroadcastTimeout(result);
+      attempt < 4 && result.exitCode !== 0 && isPreBroadcastTimeout(result);
       attempt += 1
     ) {
       this.ui.info('Public RPC timed out before the transaction was sent. Trying once more.');
@@ -220,10 +220,12 @@ function isAwaitTimeout(result: ExecResult): boolean {
 function isPreBroadcastTimeout(result: ExecResult): boolean {
   const message = parseQvmctlFailure(result);
   const text = `${result.stdout}\n${result.stderr}`;
-  if (!message.includes('context deadline exceeded')) return false;
-  if (/insufficient funds/i.test(message)) return false;
+  if (/insufficient funds|invalid xlink/i.test(message)) return false;
   if (message.includes('failed to await transaction')) return false;
-  return !/0x[a-fA-F0-9]{64}(?![a-fA-F0-9])/.test(text);
+  if (/0x[a-fA-F0-9]{64}(?![a-fA-F0-9])/.test(text)) return false;
+  return /context deadline exceeded|failed to get latest from nonce|failed to suggest gas price|create deployer failed/i.test(
+    text,
+  );
 }
 
 function hintForQvmctl(message: string): string {
@@ -233,7 +235,11 @@ function hintForQvmctl(message: string): string {
   if (/invalid xlink/i.test(message)) {
     return 'The testnet rejected this key because it is not an XLINK address. Start qanplatform/xlink:testnet, fund the address it prints, and deploy with the privkey from that volume. https://docs.qanplatform.com/testnet/setup/qan-xlink/docker';
   }
-  if (/context deadline exceeded/i.test(message)) {
+  if (
+    /context deadline exceeded|failed to get latest from nonce|failed to suggest gas price/i.test(
+      message,
+    )
+  ) {
     return 'The public testnet RPC dropped the call. Run the command again. `qan doctor` checks that chain id 1121 still answers.';
   }
   return 'Rerun with --verbose for the redacted log. `qan doctor` checks Docker, the image arch, and the RPC.';

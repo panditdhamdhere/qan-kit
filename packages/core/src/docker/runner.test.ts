@@ -144,6 +144,40 @@ describe('DockerRunner', () => {
     expect(calls.filter((call) => call[0] === 'run')).toHaveLength(2);
   });
 
+  it('retries a nonce lookup that failed before a transaction existed', async () => {
+    let runs = 0;
+    const { runner, calls } = fakeExec((args) => {
+      if (args[0] === 'version') return { exitCode: 0, stdout: '27.4.0\n', stderr: '' };
+      if (args[0] === 'info') return { exitCode: 0, stdout: 'x86_64\n', stderr: '' };
+      runs += 1;
+      if (runs === 1) {
+        return {
+          exitCode: 1,
+          stdout: '',
+          stderr:
+            'level=error msg="deploy contract failed" error="failed to get latest from nonce"\n',
+        };
+      }
+      return { exitCode: 0, stdout: 'deployed\n', stderr: '' };
+    });
+    const docker = new DockerRunner({
+      exec: runner,
+      hostArch: 'x64',
+      ui: silentUi,
+      socketExists: () => false,
+      platform: 'linux',
+    });
+    const result = await docker.run({
+      image: 'qanplatform/qvmctl:latest',
+      projectDir: '/work',
+      containerWorkdir: '/ws',
+      mountDockerSocket: false,
+      qvmctlArgs: ['deploy'],
+    });
+    expect(result.stdout).toBe('deployed\n');
+    expect(calls.filter((call) => call[0] === 'run')).toHaveLength(2);
+  });
+
   it('retries a gas-price timeout and stops once a transaction hash exists', async () => {
     const hash = `0x${'cd'.repeat(32)}`;
     let runs = 0;
