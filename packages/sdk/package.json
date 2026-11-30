@@ -4,6 +4,9 @@
   "description": "Typed helpers for QAN testnet",
   "type": "module",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/panditdhamdhere/qan-kit.git",

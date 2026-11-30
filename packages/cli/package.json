@@ -4,6 +4,12 @@
   "description": "CLI for deploying to QAN testnet",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/panditdhamdhere/qan-kit.git",

@@ -4,6 +4,9 @@
   "description": "viem and ethers definitions for QAN TestNet",
   "type": "module",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/panditdhamdhere/qan-kit.git",

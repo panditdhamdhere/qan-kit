@@ -4,6 +4,9 @@
   "description": "Hardhat network and qan:deploy task for QAN testnet",
   "type": "commonjs",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/panditdhamdhere/qan-kit.git",
