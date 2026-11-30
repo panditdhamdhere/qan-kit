@@ -1,6 +1,6 @@
 {
   "name": "@qan-kit/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Docker runner, config, and deploy helpers for QAN",
   "type": "module",
   "license": "MIT",

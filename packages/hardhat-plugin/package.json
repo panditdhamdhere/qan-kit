@@ -1,6 +1,6 @@
 {
   "name": "@qan-kit/hardhat",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Hardhat network and qan:deploy task for QAN testnet",
   "type": "commonjs",
   "license": "MIT",
