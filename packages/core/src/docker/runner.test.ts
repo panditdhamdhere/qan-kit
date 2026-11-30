@@ -249,6 +249,47 @@ describe('DockerRunner', () => {
     });
   });
 
+  it('pulls an amd64 toolchain image when the host daemon asked for arm64', async () => {
+    const image = 'qanplatform/compiler-golang:v1.3.0-nonroot';
+    let runs = 0;
+    const { runner, calls } = fakeExec((args) => {
+      if (args[0] === 'version') return { exitCode: 0, stdout: '27.4.0\n', stderr: '' };
+      if (args[0] === 'info') return { exitCode: 0, stdout: 'aarch64\n', stderr: '' };
+      if (args[0] === 'pull') return { exitCode: 0, stdout: 'pulled\n', stderr: '' };
+      runs += 1;
+      if (runs === 1) {
+        return {
+          exitCode: 1,
+          stdout: '',
+          stderr: `{"error":"no matching manifest for linux/arm64/v8 in the manifest list entries"}\nlevel=error msg="compile contract failed" error="failed to create container: Error response from daemon: No such image: ${image}"\n`,
+        };
+      }
+      return { exitCode: 0, stdout: 'deployed\n', stderr: '' };
+    });
+    const docker = new DockerRunner({
+      exec: runner,
+      hostArch: 'arm64',
+      requestedPlatform: 'linux/amd64',
+      ui: silentUi,
+      socketExists: () => false,
+      platform: 'darwin',
+    });
+    const result = await docker.run({
+      image: 'qanplatform/qvmctl:latest',
+      projectDir: '/work',
+      containerWorkdir: '/ws',
+      mountDockerSocket: false,
+      qvmctlArgs: ['deploy'],
+    });
+    expect(result.stdout).toBe('deployed\n');
+    expect(calls.find((call) => call[0] === 'pull')).toEqual([
+      'pull',
+      '--platform',
+      'linux/amd64',
+      image,
+    ]);
+  });
+
   it('does not send the deploy again when the POST times out with no hash', async () => {
     const { runner, calls } = fakeExec((args) => {
       if (args[0] === 'version') return { exitCode: 0, stdout: '27.4.0\n', stderr: '' };
@@ -335,6 +376,40 @@ describe('DockerRunner', () => {
     });
     expect(result.exitCode).toBe(1);
     expect(result.stderr).toContain(hash);
+  });
+
+  it('tells an Apple Silicon host that the QVM pretest cannot be emulated', async () => {
+    const { runner } = fakeExec((args) => {
+      if (args[0] === 'version') return { exitCode: 0, stdout: '27.4.0\n', stderr: '' };
+      if (args[0] === 'info') return { exitCode: 0, stdout: 'aarch64\n', stderr: '' };
+      return {
+        exitCode: 1,
+        stdout: '',
+        stderr:
+          'thread \'main\' panicked at reverie/reverie-ptrace/src/tracer.rs:166:13\nlevel=error msg="deploy contract failed" error="pretest failed"\n',
+      };
+    });
+    const docker = new DockerRunner({
+      exec: runner,
+      hostArch: 'arm64',
+      requestedPlatform: 'linux/amd64',
+      ui: silentUi,
+      socketExists: () => false,
+      platform: 'darwin',
+    });
+    await expect(
+      docker.run({
+        image: 'qanplatform/qvmctl:latest',
+        projectDir: '/work',
+        containerWorkdir: '/ws',
+        mountDockerSocket: false,
+        qvmctlArgs: ['deploy'],
+      }),
+    ).rejects.toMatchObject({
+      code: 'QVMCTL_FAILED',
+      message: 'deploy contract failed: pretest failed',
+      hint: expect.stringContaining('ptrace'),
+    });
   });
 
   it('points an unbound key at the XLINK container', async () => {

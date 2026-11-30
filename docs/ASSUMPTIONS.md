@@ -10,6 +10,7 @@ Anything still unknown is a config knob. Nothing below is filled in from memory.
 - Explorer transaction pages respond at `https://testnet.qanscan.com/tx/<hash>`. Address pages respond at `https://testnet.qanscan.com/address/<address>`.
 - Image: `qanplatform/qvmctl` (tag `latest`). Digest seen locally: `sha256:7d11bd25741025849795ddaac31703e52087076b7b8b461bd18191d575eab4fc`.
 - The image has **no linux/arm64 manifest**. On Apple Silicon, `docker pull` fails with `no matching manifest for linux/arm64/v8` unless you pass `--platform linux/amd64`.
+- QVM toolchain images have the same gap. On 30 Nov 2026 `qanplatform/precompiler-golang:v1.3.0-nonroot` and `qanplatform/compiler-golang:v1.3.0-nonroot` had no arm64 manifest. qvmctl pulls them through the host Docker socket, so the daemon asks for the host architecture. `qan` pulls the missing image with the emulated platform and retries. The Go counter then compiled. The pretest container aborted in `reverie-ptrace` under emulation, so that deploy was not broadcast. Solidity deploys do not run this pretest.
 - Docs still show version `v0.0.4-46e19631`. The image we pulled prints `v0.1.0-d92ee75`. The toolkit trusts the image, not the stale doc string.
 - Image entrypoint is `/app/qvmctl`, working directory `/ws`. A `docker` client is baked into the image (`/usr/bin/docker`), which matches the docs mounting `/var/run/docker.sock` so qvmctl can pull language toolchains.
 - Top-level subcommands: `deploy`, `flags`, `genesis`, `help`, `network`, `query`, `tx`, `version`.

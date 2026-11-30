@@ -37,6 +37,8 @@ describe('buildDockerRunArgs', () => {
       '--rm',
       '--platform',
       'linux/amd64',
+      '-e',
+      'DOCKER_DEFAULT_PLATFORM=linux/amd64',
       '-v',
       '/var/run/docker.sock:/var/run/docker.sock',
       '-v',

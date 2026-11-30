@@ -175,6 +175,23 @@ export class DockerRunner {
     const isDeploy = spec.qvmctlArgs[0] === 'deploy';
 
     let result = await this.execDocker(args);
+    for (let pulled = 0; pulled < 4 && result.exitCode !== 0; pulled += 1) {
+      const image = missingArmToolchainImage(result);
+      const platform = status.decision.platform;
+      if (!image || !platform) break;
+      this.ui.info(
+        `Pulling ${image} for ${platform}. This toolchain image has no build for the host architecture.`,
+      );
+      const pull = await this.exec.exec('docker', ['pull', '--platform', platform, image]);
+      if (pull.exitCode !== 0) {
+        throw new QanError(
+          ErrorCodes.IMAGE_PULL_FAILED,
+          parseQvmctlFailure(pull),
+          'Check that this machine can reach Docker Hub, then rerun the deploy.',
+        );
+      }
+      result = await this.execDocker(args);
+    }
     for (
       let attempt = 0;
       attempt < 4 && result.exitCode !== 0 && isPreBroadcastTimeout(result);
@@ -200,7 +217,11 @@ export class DockerRunner {
 
     if (result.exitCode !== 0) {
       const message = parseQvmctlFailure(result);
-      throw new QanError(ErrorCodes.QVMCTL_FAILED, message, hintForQvmctl(message));
+      throw new QanError(
+        ErrorCodes.QVMCTL_FAILED,
+        message,
+        hintForQvmctl(message, { arm64: isArm64(this.hostArch) }),
+      );
     }
     return result;
   }
@@ -249,13 +270,28 @@ export function isUncertainBroadcast(result: ExecResult): boolean {
   return /deploy contract failed/i.test(message) && /context deadline exceeded/i.test(text);
 }
 
+function missingArmToolchainImage(result: ExecResult): string | undefined {
+  const text = `${result.stdout}\n${result.stderr}`;
+  if (!/no matching manifest for linux\/arm64/i.test(text)) return undefined;
+  const match = text.match(/No such image: ([^\s"']+)/);
+  return match?.[1];
+}
+
 function txHashIn(result: ExecResult): boolean {
   return /0x[a-fA-F0-9]{64}(?![a-fA-F0-9])/.test(`${result.stdout}\n${result.stderr}`);
 }
 
-function hintForQvmctl(message: string): string {
+function isArm64(arch: string): boolean {
+  const reported = arch.toLowerCase();
+  return reported === 'arm64' || reported === 'aarch64';
+}
+
+function hintForQvmctl(message: string, context: { arm64: boolean } = { arm64: false }): string {
   if (/insufficient funds/i.test(message)) {
     return 'This account has no QANX for gas. Request some at https://faucet.qanplatform.com from a normal browser (the faucet uses reCAPTCHA), then rerun the deploy.';
+  }
+  if (/pretest failed/i.test(message) && context.arm64) {
+    return 'The QVM pretest uses ptrace, and that aborts under amd64 emulation on Apple Silicon. The contract compiled. Deploy it from an amd64 machine.';
   }
   if (/invalid xlink/i.test(message)) {
     return 'The testnet rejected this key because it is not an XLINK address. Start qanplatform/xlink:testnet, fund the address it prints, and deploy with the privkey from that volume. https://docs.qanplatform.com/testnet/setup/qan-xlink/docker';

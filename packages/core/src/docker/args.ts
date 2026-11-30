@@ -26,6 +26,9 @@ export function buildDockerRunArgs(spec: DockerRunSpec): string[] {
   const args = ['run', '--rm'];
   if (spec.platform && spec.platform.length > 0) {
     args.push('--platform', spec.platform);
+    // qvmctl pulls the language image through the host Docker socket. The daemon
+    // would otherwise request the host architecture, and the precompiler has no arm64 build.
+    args.push('-e', `DOCKER_DEFAULT_PLATFORM=${spec.platform}`);
   }
 
   if (spec.mountDockerSocket && spec.dockerSocket) {
