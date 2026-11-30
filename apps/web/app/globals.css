@@ -255,6 +255,25 @@ h2 {
   color: var(--muted);
 }
 
+.result {
+  margin: 0.2rem 0 0;
+  padding: 1.05rem 1.15rem;
+  overflow-x: auto;
+  border-radius: 14px;
+  background: var(--night);
+  color: #d7e8ef;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.86rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.result a {
+  color: #8fe4f7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .packages {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

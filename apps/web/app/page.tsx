@@ -69,6 +69,21 @@ export default function HomePage() {
               </li>
             ))}
           </ol>
+          <h2>What comes back</h2>
+          <pre className="result">
+            <span>Counter</span>
+            {'\n'}
+            <a href="https://testnet.qanscan.com/address/0x3eef4bbef6d76bf608099c7769213d37e1e05cdc">
+              0x3eef4bbef6d76bf608099c7769213d37e1e05cdc
+            </a>
+            {'\n'}
+            <a href="https://testnet.qanscan.com/tx/0x9ae707c87d8d92a3f459b1cb67d5ad506692bcb6324b79d8d1a786f7738ed94b">
+              https://testnet.qanscan.com/tx/0x9ae707c87d8d92a3f459b1cb67d5ad506692bcb6324b79d8d1a786f7738ed94b
+            </a>
+            {'\n'}
+            <span>deployments/qan-testnet/Counter.json</span>
+          </pre>
+          <p className="need">A Counter deploy that mined on testnet. qan prints the name, address, QANscan link, and file.</p>
         </section>
         <section id="packages">
           <h2>Packages</h2>
