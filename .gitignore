@@ -11,6 +11,8 @@ coverage
 docs/.vitepress/cache
 docs/.vitepress/dist
 examples/**/.next
+**/.next
+.vercel
 deployments
 .qan
 solc-build-cache

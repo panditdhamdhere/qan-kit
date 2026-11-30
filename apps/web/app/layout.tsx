@@ -1,0 +1,28 @@
+import type { Metadata } from 'next';
+import { JetBrains_Mono, Outfit } from 'next/font/google';
+import type { ReactNode } from 'react';
+import './globals.css';
+
+const sans = Outfit({
+  subsets: ['latin'],
+  variable: '--font-sans',
+});
+
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+});
+
+export const metadata: Metadata = {
+  title: 'qan-kit',
+  description:
+    'Deploy to QAN testnet (chain id 1121) without writing the Docker command. qan wraps qvmctl.',
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body className={`${sans.variable} ${mono.variable}`}>{children}</body>
+    </html>
+  );
+}
