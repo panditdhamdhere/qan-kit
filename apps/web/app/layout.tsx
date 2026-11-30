@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { JetBrains_Mono, Outfit } from 'next/font/google';
 import type { ReactNode } from 'react';
 import './globals.css';
+import { SiteFooter, SiteHeader } from './site-chrome';
 
 const sans = Outfit({
   subsets: ['latin'],
@@ -13,16 +14,33 @@ const mono = JetBrains_Mono({
   variable: '--font-mono',
 });
 
+const description =
+  'Deploy to QAN testnet (chain id 1121) without writing the Docker command. qan wraps qvmctl.';
+
 export const metadata: Metadata = {
-  title: 'qan-kit',
-  description:
-    'Deploy to QAN testnet (chain id 1121) without writing the Docker command. qan wraps qvmctl.',
+  metadataBase: new URL('https://qan-kit.vercel.app'),
+  title: {
+    default: 'qan-kit',
+    template: '%s · qan-kit',
+  },
+  description,
+  openGraph: {
+    title: 'qan-kit',
+    description,
+    url: 'https://qan-kit.vercel.app',
+    siteName: 'qan-kit',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${sans.variable} ${mono.variable}`}>{children}</body>
+      <body className={`${sans.variable} ${mono.variable}`}>
+        <SiteHeader />
+        {children}
+        <SiteFooter />
+      </body>
     </html>
   );
 }

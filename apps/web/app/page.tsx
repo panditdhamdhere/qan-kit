@@ -45,18 +45,7 @@ const packages = [
 
 export default function HomePage() {
   return (
-    <>
-      <header className="bar">
-        <a className="brand" href="https://github.com/panditdhamdhere/qan-kit">
-          <span className="mark" aria-hidden="true" />
-          qan-kit
-        </a>
-        <div className="bar-meta">
-          <a href="https://github.com/panditdhamdhere/qan-kit">GitHub</a>
-          <p className="pill">testnet · chain 1121</p>
-        </div>
-      </header>
-      <main>
+    <main>
         <section className="hero">
           <p className="kicker">QAN testnet</p>
           <h1>Deploy a contract without writing the Docker command.</h1>
@@ -81,7 +70,7 @@ export default function HomePage() {
             ))}
           </ol>
         </section>
-        <section>
+        <section id="packages">
           <h2>Packages</h2>
           <ul className="packages">
             {packages.map((item) => (
@@ -126,9 +115,5 @@ export default function HomePage() {
           </dl>
         </section>
       </main>
-      <footer>
-        <p>Mainnet is not available. Put the key in QAN_PRIVATE_KEY, then fund it from the faucet in a normal browser.</p>
-      </footer>
-    </>
   );
 }
