@@ -76,7 +76,8 @@ main,
   text-decoration: none;
 }
 
-.nav a:hover {
+.nav a:hover,
+.nav a[aria-current='page'] {
   color: var(--cyan-deep);
 }
 
@@ -383,6 +384,88 @@ footer {
   color: var(--cyan-deep);
 }
 
+.docs {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+  padding: 2.2rem 0 0.5rem;
+}
+
+.docs aside nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.docs aside a {
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.docs aside a[aria-current='page'],
+.docs aside a:hover {
+  color: var(--cyan-deep);
+}
+
+.doc h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.doc h2 {
+  margin: 2rem 0 0.55rem;
+}
+
+.doc p,
+.doc li {
+  color: #3a4154;
+}
+
+.doc a {
+  color: var(--cyan-deep);
+}
+
+.doc pre {
+  margin: 1rem 0;
+  padding: 0.95rem 1.05rem;
+  overflow-x: auto;
+  border-radius: 14px;
+  background: var(--night);
+  color: #8fe4f7;
+}
+
+.doc :not(pre) > code {
+  padding: 0.08rem 0.35rem;
+  border-radius: 6px;
+  background: rgba(0, 166, 212, 0.12);
+  color: var(--cyan-deep);
+  font-size: 0.86em;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.pager a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pager a:hover {
+  color: var(--cyan-deep);
+}
+
 @media (max-width: 640px) {
   .bar,
   main,
@@ -414,6 +497,17 @@ footer {
   .foot {
     grid-template-columns: 1fr;
     gap: 1.4rem;
+  }
+
+  .docs {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+
+  .docs aside nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.7rem 1rem;
   }
 
   .install {

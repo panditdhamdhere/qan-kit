@@ -1,6 +1,11 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+
 const repo = 'https://github.com/panditdhamdhere/qan-kit';
 
 export function SiteHeader() {
+  const pathname = usePathname();
   return (
     <div className="bar-wrap">
       <header className="bar">
@@ -9,7 +14,9 @@ export function SiteHeader() {
           qan-kit
         </a>
         <nav className="nav" aria-label="Site">
-          <a href="/docs">Docs</a>
+          <a href="/docs" aria-current={pathname.startsWith('/docs') ? 'page' : undefined}>
+            Docs
+          </a>
           <a href="/#packages">Packages</a>
           <a href={repo}>GitHub</a>
         </nav>
