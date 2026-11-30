@@ -82,4 +82,82 @@ contract Counter { uint256 public count; function inc() external { count += 1; }
     const saved = JSON.parse(await fs.readFile(outcome.file, 'utf8')) as { address: string };
     expect(saved.address).toBe(ADDRESS);
   });
+
+  it('finishes from the chain when qvmctl loses the deploy POST', async () => {
+    const cwd = await tempProject();
+    const waited: string[] = [];
+    const outcome = await deployContract({
+      cwd,
+      sourcePath: 'contracts/Counter.sol',
+      config: parseConfig({ docker: { platform: 'linux/amd64' } }),
+      privateKey: '11'.repeat(32),
+      runner: runnerThatPrints(
+        'level=error msg="deploy contract failed" error="Post \\"https://rpc-testnet.qanplatform.com\\": context deadline exceeded"\n',
+      ),
+      findBroadcastHash: async () => HASH,
+      waitForReceipt: async (hash) => {
+        waited.push(hash);
+        return { status: 'success', contractAddress: ADDRESS };
+      },
+    });
+    expect(waited).toEqual([HASH]);
+    expect(outcome.record.txHash).toBe(HASH);
+    expect(outcome.record.address).toBe(ADDRESS);
+    expect(outcome.warnings.join('\n')).toContain('already on chain');
+  });
+
+  it('does not invent a success when the dropped POST never landed', async () => {
+    const cwd = await tempProject();
+    await expect(
+      deployContract({
+        cwd,
+        sourcePath: 'contracts/Counter.sol',
+        config: parseConfig({ docker: { platform: 'linux/amd64' } }),
+        privateKey: '11'.repeat(32),
+        runner: runnerThatPrints(
+          'level=error msg="deploy contract failed" error="Post \\"https://rpc-testnet.qanplatform.com\\": context deadline exceeded"\n',
+        ),
+        findBroadcastHash: async () => null,
+        waitForReceipt: async () => ({ status: 'success', contractAddress: ADDRESS }),
+      }),
+    ).rejects.toMatchObject({
+      code: 'QVMCTL_FAILED',
+      hint: expect.stringContaining('did not send it again'),
+    });
+  });
 });
+
+async function tempProject(): Promise<string> {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'qan-deploy-'));
+  dirs.push(cwd);
+  await fs.mkdir(path.join(cwd, 'contracts'));
+  await fs.writeFile(
+    path.join(cwd, 'contracts', 'Counter.sol'),
+    `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+contract Counter { uint256 public count; function inc() external { count += 1; } }
+`,
+    'utf8',
+  );
+  return cwd;
+}
+
+function runnerThatPrints(stderr: string): DockerRunner {
+  const exec: ExecRunner = {
+    async exec(_file, args): Promise<ExecResult> {
+      if (args[0] === 'version') return { exitCode: 0, stdout: '27.4.0\n', stderr: '' };
+      if (args[0] === 'info') return { exitCode: 0, stdout: 'x86_64\n', stderr: '' };
+      if (args[0] === 'image') return { exitCode: 0, stdout: 'sha256:abc\n', stderr: '' };
+      if (args[0] === 'run') return { exitCode: 1, stdout: '', stderr };
+      return { exitCode: 0, stdout: '', stderr: '' };
+    },
+  };
+  return new DockerRunner({
+    exec,
+    hostArch: 'x64',
+    requestedPlatform: 'linux/amd64',
+    ui: silentUi,
+    socketExists: () => false,
+    platform: 'linux',
+  });
+}

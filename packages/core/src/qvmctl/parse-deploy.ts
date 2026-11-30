@@ -33,8 +33,17 @@ export function parseDeployOutput(
 
   return {
     address: labelledAddress,
-    txHash: labelledHash,
+    txHash: labelledHash ?? singleTxHash(stdout, stderr),
   };
+}
+
+/** One tx hash in the log, even when qvmctl did not label the line. */
+export function singleTxHash(stdout: string, stderr: string): `0x${string}` | undefined {
+  const text = `${stdout}\n${stderr}`.replace(/-----BEGIN[\s\S]*?-----END[^\n]*/g, '');
+  const hits = text.match(/0x[a-fA-F0-9]{64}(?![a-fA-F0-9])/g) ?? [];
+  const unique = [...new Set(hits)];
+  const only = unique.length === 1 ? unique[0] : undefined;
+  return only ? (only as `0x${string}`) : undefined;
 }
 
 export function requireDeployParse(

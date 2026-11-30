@@ -4,7 +4,8 @@ import { explorerTxUrl } from '@qan-kit/chains';
 import { createPublicClient, http, type Abi } from 'viem';
 import type { QanConfig } from '../config/schema.js';
 import { type ContractLanguage, contractLanguages } from '../config/schema.js';
-import { DockerRunner } from '../docker/runner.js';
+import { parseQvmctlFailure } from '../docker/logs.js';
+import { DockerRunner, isUncertainBroadcast } from '../docker/runner.js';
 import { ErrorCodes, QanError } from '../errors.js';
 import { chainFromConfig } from '../evm/chain.js';
 import { compileAbi } from '../evm/abi.js';
@@ -13,6 +14,7 @@ import { buildQvmctlDeployArgs, isSolidityLanguage } from '../qvmctl/args.js';
 import { parseDeployOutput, requireDeployParse } from '../qvmctl/parse-deploy.js';
 import { withPrivateKeyFile } from '../secrets.js';
 import { toContainerPath } from './paths.js';
+import { findRecentContractCreation } from './recover.js';
 import { writeDeployLog, writeDeployment, type DeploymentRecord } from './record.js';
 
 export interface Receipt {
@@ -31,6 +33,7 @@ export interface DeployInput {
   runner: DockerRunner;
   waitForReceipt: (hash: `0x${string}`) => Promise<Receipt>;
   now?: () => Date;
+  findBroadcastHash?: (startedAtMs: number) => Promise<`0x${string}` | null>;
 }
 
 export interface DeployOutcome {
@@ -96,6 +99,7 @@ async function finish(
 
   await input.runner.pull(input.config.images.qvmctl, input.config.docker.pull);
 
+  const startedAt = Date.now();
   const result = await withPrivateKeyFile(input.privateKey, (keyFile) =>
     input.runner.run({
       image: input.config.images.qvmctl,
@@ -109,28 +113,47 @@ async function finish(
 
   const log = `${result.stdout}\n${result.stderr}`;
   const logFile = await writeDeployLog(input.cwd, input.config.network, input.name, log);
-  const parsed = requireDeployParse(
-    parseDeployOutput(result.stdout, result.stderr, {
-      addressPattern: input.config.output.addressPattern,
-      txHashPattern: input.config.output.txHashPattern,
-    }),
-    logFile,
-  );
+  let parsed = parseDeployOutput(result.stdout, result.stderr, {
+    addressPattern: input.config.output.addressPattern,
+    txHashPattern: input.config.output.txHashPattern,
+  });
+  if (!parsed.txHash && result.exitCode !== 0 && isUncertainBroadcast(result)) {
+    const find =
+      input.findBroadcastHash ??
+      ((started: number) =>
+        findRecentContractCreation({
+          config: input.config,
+          privateKey: input.privateKey,
+          startedAtMs: started,
+        }));
+    let found: `0x${string}` | null = null;
+    try {
+      found = await find(startedAt);
+    } catch (cause) {
+      throw lostBroadcast(result, cause);
+    }
+    if (!found) throw lostBroadcast(result);
+    parsed = { ...parsed, txHash: found };
+    input.warnings.push(
+      'qvmctl lost the RPC response after the deploy POST. The address came from the transaction already on chain.',
+    );
+  }
+  const required = requireDeployParse(parsed, logFile);
 
-  const receipt = await input.waitForReceipt(parsed.txHash);
+  const receipt = await input.waitForReceipt(required.txHash);
   if (receipt.status !== 'success') {
     throw new QanError(
       ErrorCodes.QVMCTL_FAILED,
-      `Deploy transaction ${parsed.txHash} reverted.`,
+      `Deploy transaction ${required.txHash} reverted.`,
       'Look at the log next to the deployment file, then rerun with --verbose.',
     );
   }
 
-  const address = receipt.contractAddress ?? parsed.address;
+  const address = receipt.contractAddress ?? required.address;
   if (!address) {
     throw new QanError(
       ErrorCodes.PARSE_FAILED,
-      `Transaction ${parsed.txHash} has no contract address.`,
+      `Transaction ${required.txHash} has no contract address.`,
       `The receipt did not include contractAddress. Raw log: ${logFile}.`,
     );
   }
@@ -138,7 +161,7 @@ async function finish(
   const record: DeploymentRecord = {
     name: input.name,
     address,
-    txHash: parsed.txHash,
+    txHash: required.txHash,
     abi: input.abi,
     args: [...(input.constructorArgs ?? [])],
     chainId: input.config.chainId,
@@ -154,6 +177,18 @@ async function finish(
     warnings: [...input.warnings, ...built.warnings],
     explorer: explorerTxUrl(record.txHash),
   };
+}
+
+function lostBroadcast(
+  result: { exitCode: number; stdout: string; stderr: string },
+  cause?: unknown,
+): QanError {
+  return new QanError(
+    ErrorCodes.QVMCTL_FAILED,
+    parseQvmctlFailure(result),
+    'The public RPC dropped the deploy POST. qan did not send it again, and no new contract from this key showed up. Check the explorer before you rerun. A second run can deploy another copy.',
+    cause ? { cause } : undefined,
+  );
 }
 
 function resolveLanguage(input: DeployInput): ContractLanguage {

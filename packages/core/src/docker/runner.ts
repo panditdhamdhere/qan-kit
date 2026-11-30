@@ -172,6 +172,7 @@ export class DockerRunner {
 
     const rendered = redact(['docker', ...args].join(' '), this.secrets);
     if (this.verbose) this.ui.info(rendered);
+    const isDeploy = spec.qvmctlArgs[0] === 'deploy';
 
     let result = await this.execDocker(args);
     for (
@@ -186,6 +187,13 @@ export class DockerRunner {
     if (result.exitCode !== 0 && isAwaitTimeout(result)) {
       this.ui.info(
         'qvmctl broadcast the transaction, then lost the receipt. qan will wait for it.',
+      );
+      return result;
+    }
+
+    if (result.exitCode !== 0 && isDeploy && isUncertainBroadcast(result)) {
+      this.ui.info(
+        'The RPC dropped a deploy POST that may already be mined. qan will look it up instead of sending another transaction.',
       );
       return result;
     }
@@ -211,21 +219,38 @@ export class DockerRunner {
 
 function isAwaitTimeout(result: ExecResult): boolean {
   const message = parseQvmctlFailure(result);
-  const text = `${result.stdout}\n${result.stderr}`;
-  return (
-    message.includes('failed to await transaction') && /0x[a-fA-F0-9]{64}(?![a-fA-F0-9])/.test(text)
+  if (/insufficient funds|invalid xlink/i.test(message)) return false;
+  if (!txHashIn(result)) return false;
+  return /failed to await transaction|context deadline exceeded/i.test(
+    `${message}\n${result.stdout}\n${result.stderr}`,
   );
 }
+
+const PRE_BROADCAST =
+  /failed to get latest from nonce|failed to suggest gas price|create deployer failed/i;
 
 function isPreBroadcastTimeout(result: ExecResult): boolean {
   const message = parseQvmctlFailure(result);
   const text = `${result.stdout}\n${result.stderr}`;
   if (/insufficient funds|invalid xlink/i.test(message)) return false;
   if (message.includes('failed to await transaction')) return false;
-  if (/0x[a-fA-F0-9]{64}(?![a-fA-F0-9])/.test(text)) return false;
-  return /context deadline exceeded|failed to get latest from nonce|failed to suggest gas price|create deployer failed/i.test(
-    text,
-  );
+  if (txHashIn(result)) return false;
+  return PRE_BROADCAST.test(text);
+}
+
+/** A deploy POST timed out with no hash. The node may already have the transaction. */
+export function isUncertainBroadcast(result: ExecResult): boolean {
+  const message = parseQvmctlFailure(result);
+  const text = `${result.stdout}\n${result.stderr}`;
+  if (/insufficient funds|invalid xlink/i.test(message)) return false;
+  if (message.includes('failed to await transaction')) return false;
+  if (txHashIn(result)) return false;
+  if (PRE_BROADCAST.test(text)) return false;
+  return /deploy contract failed/i.test(message) && /context deadline exceeded/i.test(text);
+}
+
+function txHashIn(result: ExecResult): boolean {
+  return /0x[a-fA-F0-9]{64}(?![a-fA-F0-9])/.test(`${result.stdout}\n${result.stderr}`);
 }
 
 function hintForQvmctl(message: string): string {

@@ -249,6 +249,65 @@ describe('DockerRunner', () => {
     });
   });
 
+  it('does not send the deploy again when the POST times out with no hash', async () => {
+    const { runner, calls } = fakeExec((args) => {
+      if (args[0] === 'version') return { exitCode: 0, stdout: '27.4.0\n', stderr: '' };
+      if (args[0] === 'info') return { exitCode: 0, stdout: 'x86_64\n', stderr: '' };
+      return {
+        exitCode: 1,
+        stdout: '',
+        stderr:
+          'level=error msg="deploy contract failed" error="Post \\"https://rpc-testnet.qanplatform.com\\": context deadline exceeded"\n',
+      };
+    });
+    const docker = new DockerRunner({
+      exec: runner,
+      hostArch: 'x64',
+      ui: silentUi,
+      socketExists: () => false,
+      platform: 'linux',
+    });
+    const result = await docker.run({
+      image: 'qanplatform/qvmctl:latest',
+      projectDir: '/work',
+      containerWorkdir: '/ws',
+      mountDockerSocket: false,
+      qvmctlArgs: ['deploy'],
+    });
+    expect(result.exitCode).toBe(1);
+    expect(calls.filter((call) => call[0] === 'run')).toHaveLength(1);
+  });
+
+  it('returns a deadline log that already contains a tx hash', async () => {
+    const hash = `0x${'ef'.repeat(32)}`;
+    const { runner, calls } = fakeExec((args) => {
+      if (args[0] === 'version') return { exitCode: 0, stdout: '27.4.0\n', stderr: '' };
+      if (args[0] === 'info') return { exitCode: 0, stdout: 'x86_64\n', stderr: '' };
+      return {
+        exitCode: 1,
+        stdout: '',
+        stderr: `level=info msg="submitted" hash=${hash}\nlevel=error msg="deploy contract failed" error="Post \\"https://rpc-testnet.qanplatform.com\\": context deadline exceeded"\n`,
+      };
+    });
+    const docker = new DockerRunner({
+      exec: runner,
+      hostArch: 'x64',
+      ui: silentUi,
+      socketExists: () => false,
+      platform: 'linux',
+    });
+    const result = await docker.run({
+      image: 'qanplatform/qvmctl:latest',
+      projectDir: '/work',
+      containerWorkdir: '/ws',
+      mountDockerSocket: false,
+      qvmctlArgs: ['deploy'],
+    });
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain(hash);
+    expect(calls.filter((call) => call[0] === 'run')).toHaveLength(1);
+  });
+
   it('returns the log when qvmctl already broadcast and then lost the receipt', async () => {
     const hash = `0x${'ab'.repeat(32)}`;
     const { runner } = fakeExec((args) => {

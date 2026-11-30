@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDeployOutput, requireDeployParse } from './parse-deploy.js';
+import { parseDeployOutput, requireDeployParse, singleTxHash } from './parse-deploy.js';
 
 const ADDRESS = '0x1111111111111111111111111111111111111111';
 const HASH = '0x2222222222222222222222222222222222222222222222222222222222222222';
@@ -16,6 +16,12 @@ describe('parseDeployOutput', () => {
       addressPattern: 'CONTRACT=(0x[a-fA-F0-9]{40})',
     });
     expect(parsed.address).toBe(ADDRESS);
+  });
+
+  it('reads a lone tx hash that qvmctl did not label', () => {
+    const line = `level=error msg="deploy contract failed" error="timeout ${HASH}"`;
+    expect(singleTxHash('', line)).toBe(HASH);
+    expect(parseDeployOutput('', line).txHash).toBe(HASH);
   });
 
   it('fails closed when nothing labelled shows up', () => {
