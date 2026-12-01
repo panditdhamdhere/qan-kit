@@ -4,6 +4,18 @@
   "description": "Hardhat network and qan:deploy task for QAN testnet",
   "type": "commonjs",
   "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "homepage": "https://qan-kit.vercel.app",
+  "bugs": {
+    "url": "https://github.com/panditdhamdhere/qan-kit/issues"
+  },
+  "keywords": [
+    "qan",
+    "qan-testnet",
+    "hardhat"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -15,7 +27,8 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup"

@@ -39,8 +39,8 @@ export function SiteFooter() {
         <div>
           <p className="foot-title">qan-kit</p>
           <p>
-            Mainnet is not available. Put the key in QAN_PRIVATE_KEY, then fund it from the faucet in a
-            normal browser.
+            Mainnet is not available. Put the key in QAN_PRIVATE_KEY, then fund it from the faucet
+            in a normal browser.
           </p>
         </div>
         <div>

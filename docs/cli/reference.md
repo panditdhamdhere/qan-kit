@@ -1,6 +1,6 @@
 # CLI
 
-Global flags, before the command: `--json`, `--verbose`, `--network qan-testnet`.
+Global flags, before the command: `--version`, `--json`, `--verbose`, `--network qan-testnet`. `--version` prints the version from `packages/cli/package.json`.
 
 `--json` prints one object. Errors are `{ "error": { "code", "message", "hint" } }`. `--verbose` prints the docker command with secrets replaced by `[redacted]`.
 
@@ -23,7 +23,7 @@ Check Docker, the daemon, arm64 emulation, the qvmctl image, the RPC chain id, t
 qan doctor
 ```
 
-A failed check exits 1. Warnings (no key, arm64 emulation, XLINK not implemented) do not.
+A failed check exits 1. Warnings (no key, arm64 emulation) do not. A missing or expired XLINK binding fails.
 
 ## flatten
 

@@ -20,8 +20,7 @@ body {
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(820px 380px at 88% -8%, rgba(0, 166, 212, 0.18), transparent 62%),
-    var(--paper);
+    radial-gradient(820px 380px at 88% -8%, rgba(0, 166, 212, 0.18), transparent 62%), var(--paper);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 

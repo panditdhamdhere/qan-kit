@@ -38,7 +38,13 @@ export { parseDeployOutput, requireDeployParse, type DeployParse } from './qvmct
 export { compileAbi } from './evm/abi.js';
 export { chainFromConfig } from './evm/chain.js';
 export { withPrivateKeyFile } from './secrets.js';
-export { NotImplementedXlinkProvider, type XlinkProvider, type XlinkStatus } from './xlink.js';
+export {
+  HttpXlinkProvider,
+  NotImplementedXlinkProvider,
+  XLINK_DOCKER_DOCS,
+  type XlinkProvider,
+  type XlinkStatus,
+} from './xlink.js';
 export { runDoctor, type DoctorCheck, type DoctorReport, type DoctorRpc } from './doctor.js';
 export {
   deployContract,

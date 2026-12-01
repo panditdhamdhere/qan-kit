@@ -9,7 +9,11 @@ export function generateStaticParams(): DocsParams[] {
   return docPages.map((page) => ({ slug: page.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<DocsParams> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<DocsParams>;
+}): Promise<Metadata> {
   const { slug = [] } = await params;
   const page = findDoc(slug);
   if (!page) return {};

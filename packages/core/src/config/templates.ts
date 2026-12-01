@@ -38,8 +38,11 @@ export default defineConfig({
 `;
 }
 
-export const ENV_EXAMPLE = `# Hex secp256k1 key, with or without 0x.
-# This file is an example. Put the real value in .env (gitignored) or your shell.
+export const ENV_EXAMPLE = `# Start qanplatform/xlink:testnet and paste the private key it prints.
+# Fund the address it prints at https://faucet.qanplatform.com.
+# A normal secp256k1 key is rejected with "invalid xlink", even when funded.
+# Keep that container running so it can cross-sign.
+# Hex, with or without 0x. Put the real value in .env (gitignored) or your shell.
 # Never commit a key, and never paste it into qan.config.
 QAN_PRIVATE_KEY=
 

@@ -17,6 +17,7 @@ export const ErrorCodes = {
   RPC_UNREACHABLE: 'RPC_UNREACHABLE',
   CHAIN_MISMATCH: 'CHAIN_MISMATCH',
   XLINK_NOT_IMPLEMENTED: 'XLINK_NOT_IMPLEMENTED',
+  XLINK_REJECTED: 'XLINK_REJECTED',
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

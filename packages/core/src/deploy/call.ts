@@ -13,6 +13,7 @@ import type { QanConfig } from '../config/schema.js';
 import { DockerRunner } from '../docker/runner.js';
 import { ErrorCodes, QanError } from '../errors.js';
 import { chainFromConfig } from '../evm/chain.js';
+import { parseAbiArgs } from '../evm/values.js';
 import { buildQvmctlCallArgs, isSolidityLanguage } from '../qvmctl/args.js';
 import { withPrivateKeyFile } from '../secrets.js';
 import { languageFromPath, scanSlots } from '../slots/scan.js';
@@ -39,7 +40,7 @@ export async function callContract(input: {
         address: record.address,
         abi: record.abi,
         functionName: input.method,
-        args: input.args,
+        args: parseAbiArgs(record.abi, input.method, input.args),
       } as Parameters<typeof client.readContract>[0]);
       return { result, warnings: [] };
     } catch (cause) {
@@ -92,7 +93,11 @@ export async function sendContract(input: {
       chain,
       transport: http(input.config.rpcUrl, { timeout: 20_000 }),
     });
-    const data = encodeCall(record.abi, input.method, input.args);
+    const data = encodeCall(
+      record.abi,
+      input.method,
+      parseAbiArgs(record.abi, input.method, input.args),
+    );
     try {
       const txHash = await wallet.sendTransaction({
         account,
@@ -132,7 +137,7 @@ export async function sendContract(input: {
   return { output, warnings: scanned.warnings, slots: scanned.slots };
 }
 
-function encodeCall(abi: Abi, method: string, args: readonly string[]): Hex {
+function encodeCall(abi: Abi, method: string, args: readonly unknown[]): Hex {
   try {
     return encodeFunctionData({
       abi,

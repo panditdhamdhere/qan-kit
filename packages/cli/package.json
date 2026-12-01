@@ -5,8 +5,18 @@
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": ">=22.13"
+    "node": ">=20"
   },
+  "homepage": "https://qan-kit.vercel.app",
+  "bugs": {
+    "url": "https://github.com/panditdhamdhere/qan-kit/issues"
+  },
+  "keywords": [
+    "qan",
+    "qan-testnet",
+    "qvmctl",
+    "cli"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -19,7 +29,8 @@
     "qan": "./dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup"

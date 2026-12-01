@@ -4,6 +4,18 @@
   "description": "Typed helpers for QAN testnet",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "homepage": "https://qan-kit.vercel.app",
+  "bugs": {
+    "url": "https://github.com/panditdhamdhere/qan-kit/issues"
+  },
+  "keywords": [
+    "qan",
+    "qan-testnet",
+    "sdk"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -13,7 +25,8 @@
     "directory": "packages/sdk"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
   "exports": {
     ".": {

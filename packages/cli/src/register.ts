@@ -19,7 +19,7 @@ import {
 } from '@qan-kit/core';
 import { Command } from 'commander';
 import pc from 'picocolors';
-import { printJson } from './output.js';
+import { printJson, renderInvoke, type InvokePayload } from './output.js';
 import { guard, makeRunner, type Runtime } from './runtime.js';
 
 const TEMPLATES: readonly InitTemplate[] = ['solidity', 'go', 'python'];
@@ -46,7 +46,15 @@ export function registerCommands(program: Command): void {
         if (result.skipped.length > 0) {
           process.stdout.write(`Left alone: ${result.skipped.join(', ')}\n`);
         }
-        process.stdout.write('Copy .env.example to .env and set QAN_PRIVATE_KEY.\n');
+        process.stdout.write(
+          [
+            'Start qanplatform/xlink:testnet and use the private key and address it prints.',
+            'Fund that address at https://faucet.qanplatform.com. A normal secp256k1 key is rejected with invalid xlink, even when it is funded.',
+            'Keep the container running so it can cross-sign.',
+            'Copy .env.example to .env, set QAN_PRIVATE_KEY, then run qan doctor && qan deploy.',
+            '',
+          ].join('\n'),
+        );
       }),
     );
 
@@ -255,8 +263,14 @@ async function invoke(
   });
 }
 
-function emit(_runtime: Runtime, value: unknown): void {
-  printJson(value);
+function emit(runtime: Runtime, value: InvokePayload): void {
+  if (runtime.flags.json) {
+    printJson(value);
+    return;
+  }
+  const text = renderInvoke(value);
+  if (text.length > 0) process.stdout.write(text);
+  for (const warning of value.warnings ?? []) process.stderr.write(`${pc.yellow(warning)}\n`);
 }
 
 function parseTemplate(value: string): InitTemplate {

@@ -32,7 +32,7 @@ runs:
       uses: actions/cache@v4
       with:
         path: /tmp/qvmctl.tar
-        key: qvmctl-linux-amd64-latest
+        key: qvmctl-linux-amd64-sha256-7d11bd25741025849795ddaac31703e52087076b7b8b461bd18191d575eab4fc
 
     - name: Load or pull qvmctl
       shell: bash
@@ -64,14 +64,17 @@ runs:
       env:
         QAN_PRIVATE_KEY: ${{ inputs.private-key }}
         QAN_DOCKER_PLATFORM: linux/amd64
+        QAN_CONTRACT: ${{ inputs.contract }}
+        QAN_CONTRACT_NAME: ${{ inputs.name }}
+        QAN_ARGS: ${{ inputs.args }}
       run: |
         set -euo pipefail
         ARGS=()
-        if [ -n "${{ inputs.args }}" ]; then
-          ARGS+=(--args "${{ inputs.args }}")
+        if [ -n "${QAN_ARGS}" ]; then
+          ARGS+=(--args "${QAN_ARGS}")
         fi
         set +e
-        RESULT="$(node "${{ github.action_path }}/../packages/cli/dist/index.js" --json deploy "${{ inputs.contract }}" --name "${{ inputs.name }}" "${ARGS[@]}")"
+        RESULT="$(node "${{ github.action_path }}/../packages/cli/dist/index.js" --json deploy "${QAN_CONTRACT}" --name "${QAN_CONTRACT_NAME}" "${ARGS[@]}")"
         STATUS=$?
         set -e
         printf '%s\n' "$RESULT"

@@ -5,23 +5,21 @@ export const contentType = 'image/png';
 
 export default function Icon() {
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          background: '#232841',
-          color: '#00a6d4',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 22,
-          fontWeight: 700,
-        }}
-      >
-        Q
-      </div>
-    ),
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        background: '#232841',
+        color: '#00a6d4',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 22,
+        fontWeight: 700,
+      }}
+    >
+      Q
+    </div>,
     { ...size },
   );
 }

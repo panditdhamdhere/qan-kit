@@ -290,8 +290,9 @@ function findContracts(source: string): string[] {
 }
 
 function readSpdx(comment: string): string | undefined {
-  const match = /SPDX-License-Identifier:\s*([A-Za-z0-9.+-]+)/.exec(comment);
-  return match?.[1];
+  const match = /SPDX-License-Identifier:\s*([^\n*]+)/.exec(comment);
+  const expression = match?.[1]?.trim();
+  return expression ? expression : undefined;
 }
 
 function readImportSpecifier(statement: string): string | undefined {

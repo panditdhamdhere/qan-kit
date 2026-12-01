@@ -4,6 +4,18 @@
   "description": "Docker runner, config, and deploy helpers for QAN",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "homepage": "https://qan-kit.vercel.app",
+  "bugs": {
+    "url": "https://github.com/panditdhamdhere/qan-kit/issues"
+  },
+  "keywords": [
+    "qan",
+    "qan-testnet",
+    "qvmctl"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -13,7 +25,8 @@
     "directory": "packages/core"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
   "exports": {
     ".": {

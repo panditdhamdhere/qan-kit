@@ -8,7 +8,11 @@ const components: Components = {
     const url = rewriteDocHref(href);
     const external = url.startsWith('http');
     return (
-      <a href={url} rel={external ? 'noreferrer' : undefined} target={external ? '_blank' : undefined}>
+      <a
+        href={url}
+        rel={external ? 'noreferrer' : undefined}
+        target={external ? '_blank' : undefined}
+      >
         {children}
       </a>
     );
@@ -25,7 +29,11 @@ export function DocsFrame({ current, children }: { current: string; children: Re
         <p className="kicker">Docs</p>
         <nav aria-label="Docs">
           {docPages.map((item) => (
-            <a key={item.href} href={item.href} aria-current={item.href === current ? 'page' : undefined}>
+            <a
+              key={item.href}
+              href={item.href}
+              aria-current={item.href === current ? 'page' : undefined}
+            >
               {item.title}
             </a>
           ))}

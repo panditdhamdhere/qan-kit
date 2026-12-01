@@ -5,7 +5,7 @@ import { readPrivateKey } from './config/load.js';
 import { DockerRunner } from './docker/runner.js';
 import { chainFromConfig } from './evm/chain.js';
 import { isQanError } from './errors.js';
-import { NotImplementedXlinkProvider, type XlinkProvider } from './xlink.js';
+import { HttpXlinkProvider, XLINK_DOCKER_DOCS, type XlinkProvider } from './xlink.js';
 
 export interface DoctorCheck {
   name: string;
@@ -123,7 +123,7 @@ export async function runDoctor(input: {
         detail: `${address} has ${formatEther(balance)} QANX`,
         fix: zero ? 'Grab testnet QANX from https://faucet.qanplatform.com' : undefined,
       });
-      await checkXlink(checks, input.xlink ?? new NotImplementedXlinkProvider(), address);
+      await checkXlink(checks, input.xlink ?? new HttpXlinkProvider(input.config.rpcUrl), address);
     } catch (error) {
       if (isQanError(error) && error.code === 'PRIVATE_KEY_MISSING') {
         checks.push({
@@ -136,7 +136,7 @@ export async function runDoctor(input: {
           name: 'xlink',
           status: 'warn',
           detail: 'skipped until there is an account',
-          fix: 'XLINK is evolving. This build does not call it.',
+          fix: `Start qanplatform/xlink:testnet and fund the address it prints. ${XLINK_DOCKER_DOCS}`,
         });
       } else {
         checks.push(fromError('balance', error, 'warn'));
@@ -154,23 +154,47 @@ async function checkXlink(
 ): Promise<void> {
   try {
     const status = await xlink.getStatus(address);
+    const fresh =
+      status.bound && status.expiresAt !== null && status.expiresAt.getTime() > Date.now();
+    if (fresh && status.expiresAt) {
+      checks.push({
+        name: 'xlink',
+        status: 'ok',
+        detail: `bound, expires ${status.expiresAt.toISOString()}`,
+      });
+      return;
+    }
     checks.push({
       name: 'xlink',
-      status: status.bound ? 'ok' : 'warn',
-      detail: status.bound
-        ? `bound${status.expiresAt ? `, expires ${status.expiresAt.toISOString()}` : ''}`
-        : 'not bound',
+      status: 'fail',
+      detail: status.expiresAt ? `expired ${status.expiresAt.toISOString()}` : 'not bound',
+      fix: xlinkFix(),
     });
   } catch (error) {
+    if (isQanError(error) && error.code === 'XLINK_NOT_IMPLEMENTED') {
+      checks.push({
+        name: 'xlink',
+        status: 'warn',
+        detail: 'status: evolving',
+        fix: error.hint,
+      });
+      return;
+    }
     checks.push({
       name: 'xlink',
-      status: 'warn',
-      detail: 'status: evolving',
-      fix: isQanError(error)
-        ? error.hint
-        : 'XLINK is not hardcoded. See the XLINK guide once the ABI is public.',
+      status: 'fail',
+      detail: isQanError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : 'xlink check failed',
+      fix: isQanError(error) ? error.hint : xlinkFix(),
     });
   }
+}
+
+function xlinkFix(): string {
+  return `Start qanplatform/xlink:testnet, fund the address it prints, and keep it running. ${XLINK_DOCKER_DOCS}`;
 }
 
 function createDefaultRpc(config: QanConfig): DoctorRpc {

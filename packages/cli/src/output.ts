@@ -31,6 +31,33 @@ export function printJson(value: unknown): void {
   process.stdout.write(`${toJson(value)}\n`);
 }
 
+export function formatValue(value: unknown): string {
+  if (typeof value === 'bigint') return value.toString();
+  if (typeof value === 'string') return value;
+  if (value === undefined) return '';
+  if (typeof value === 'number' || typeof value === 'boolean' || value === null)
+    return String(value);
+  return toJson(value);
+}
+
+export interface InvokePayload {
+  result?: unknown;
+  warnings?: string[];
+  txHash?: string;
+  explorer?: string;
+  output?: string;
+  slots?: string[];
+}
+
+export function renderInvoke(value: InvokePayload): string {
+  if ('result' in value && !('txHash' in value)) return `${formatValue(value.result)}\n`;
+  const lines: string[] = [];
+  if (value.txHash) lines.push(value.txHash);
+  if (value.explorer) lines.push(value.explorer);
+  if (value.output) lines.push(value.output);
+  return lines.length > 0 ? `${lines.join('\n')}\n` : '';
+}
+
 export function reportError(error: unknown, json: boolean): number {
   if (isQanError(error)) {
     const payload = { error: { code: error.code, message: error.message, hint: error.hint } };
