@@ -28,7 +28,7 @@ export default function OpenGraphImage() {
           <div style={{ fontSize: 68, fontWeight: 600, letterSpacing: -2, lineHeight: 1 }}>
             Deploy a contract without writing the Docker command.
           </div>
-          <div style={{ fontSize: 28, color: '#007fa3' }}>testnet · chain 1121 · {kitVersion()}</div>
+          <div style={{ display: 'flex', fontSize: 28, color: '#007fa3' }}>{`testnet · chain 1121 · ${kitVersion()}`}</div>
         </div>
       </div>
     ),
