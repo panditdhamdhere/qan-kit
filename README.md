@@ -6,6 +6,8 @@
 
 Deploy to [QAN testnet](https://docs.qanplatform.com/testnet) (chain id 1121) without hand-writing `docker run` lines. Solidity goes through `qvmctl` as one flattened file. QVM contracts get their storage slots declared, because an undeclared read comes back empty and does not revert.
 
+The site is [qan-kit.vercel.app](https://qan-kit.vercel.app).
+
 ![Deploy walkthrough](docs/assets/deploy.gif)
 
 ## Install
@@ -13,6 +15,8 @@ Deploy to [QAN testnet](https://docs.qanplatform.com/testnet) (chain id 1121) wi
 ```bash
 npm i -g qan-kit
 ```
+
+Same command on [qan-kit.vercel.app](https://qan-kit.vercel.app).
 
 You need Docker and Node 22.13 or newer. On Apple Silicon the qvmctl image is amd64-only, so the config asks for `--platform linux/amd64`.
 
@@ -60,7 +64,7 @@ flowchart LR
 | `examples/go-counter`       | QVM counter that needs `-r COUNTER`                           |
 | `examples/notary-dapp`      | Hash files, anchor the Merkle root                            |
 
-Guides live in `docs/`. The flags we actually saw on `qvmctl` v0.1.0 are in `docs/ASSUMPTIONS.md`. If something was not in the help text, it is config, not a guess.
+Guides are published at [qan-kit.vercel.app/docs](https://qan-kit.vercel.app/docs). The source stays in `docs/`. The flags we actually saw on `qvmctl` v0.1.0 are in `docs/ASSUMPTIONS.md`. If something was not in the help text, it is config, not a guess.
 
 ## Contributing
 
