@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { kitVersion } from '../lib/release';
 
 export const alt = 'qan-kit deploys to QAN testnet without the Docker command';
 export const size = { width: 1200, height: 630 };
@@ -27,7 +28,7 @@ export default function OpenGraphImage() {
           <div style={{ fontSize: 68, fontWeight: 600, letterSpacing: -2, lineHeight: 1 }}>
             Deploy a contract without writing the Docker command.
           </div>
-          <div style={{ fontSize: 28, color: '#007fa3' }}>testnet · chain 1121 · 0.1.1</div>
+          <div style={{ fontSize: 28, color: '#007fa3' }}>testnet · chain 1121 · {kitVersion()}</div>
         </div>
       </div>
     ),

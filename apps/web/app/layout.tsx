@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { JetBrains_Mono, Outfit } from 'next/font/google';
 import type { ReactNode } from 'react';
 import './globals.css';
+import { kitVersion } from '../lib/release';
 import { SiteFooter, SiteHeader } from './site-chrome';
 
 const sans = Outfit({
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className={`${sans.variable} ${mono.variable}`}>
-        <SiteHeader />
+        <SiteHeader version={kitVersion()} />
         {children}
         <SiteFooter />
       </body>

@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, '../..'),
   outputFileTracingIncludes: {
     '/docs/[[...slug]]': ['../../docs/**/*.md'],
+    '/changelog': ['../../packages/*/CHANGELOG.md', '../../packages/cli/package.json'],
   },
 };
 

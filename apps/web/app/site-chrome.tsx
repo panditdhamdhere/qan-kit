@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 
 const repo = 'https://github.com/panditdhamdhere/qan-kit';
 
-export function SiteHeader() {
+export function SiteHeader({ version }: { version: string }) {
   const pathname = usePathname();
   return (
     <div className="bar-wrap">
@@ -17,11 +17,14 @@ export function SiteHeader() {
           <a href="/docs" aria-current={pathname.startsWith('/docs') ? 'page' : undefined}>
             Docs
           </a>
+          <a href="/changelog" aria-current={pathname === '/changelog' ? 'page' : undefined}>
+            Changelog
+          </a>
           <a href="/#packages">Packages</a>
           <a href={repo}>GitHub</a>
         </nav>
         <div className="bar-meta">
-          <p className="pill">0.1.1</p>
+          <p className="pill">{version}</p>
           <p className="pill">chain 1121</p>
         </div>
       </header>
@@ -49,6 +52,7 @@ export function SiteFooter() {
         <div>
           <p className="foot-title">Project</p>
           <a href="/docs">Docs</a>
+          <a href="/changelog">Changelog</a>
           <a href="https://www.npmjs.com/package/qan-kit">npm</a>
           <a href={repo}>GitHub</a>
         </div>
